@@ -11,10 +11,10 @@ Build a **production-ready AI customer support system** that:
 
 ## 🧠 Core Strategy Overview
 
-Instead of relying entirely on tools like Gemini or NotebookLM, use them as **supporting components** within a larger system:
+The system is built from composable, self-hosted components — no dependency on third-party apps:
 
-- NotebookLM → Knowledge processing
-- LLM (Gemini/OpenAI) → Response generation
+- LlamaIndex → Knowledge ingestion & processing
+- LLM (OpenAI) → Response generation
 - Backend → Logic, integrations, control
 - Channels → Customer interaction (chat, email, etc.)
 
@@ -23,13 +23,13 @@ Instead of relying entirely on tools like Gemini or NotebookLM, use them as **su
 ## 🏗️ System Architecture
 
 ```
-[Knowledge Sources]
+[Knowledge Sources: PDFs / FAQs / Docs / Tickets]
         ↓
-[NotebookLM / Processing Layer]
+[LlamaIndex Ingestion Pipeline]
         ↓
-[Structured Knowledge Base + Vector DB]
+[FAISS Vector Index (local)]
         ↓
-[AI Response Layer (LLM)]
+[AI Response Layer (RAG + OpenAI)]
         ↓
 [Backend API Layer]
         ↓
@@ -51,15 +51,13 @@ Instead of relying entirely on tools like Gemini or NotebookLM, use them as **su
 - Previous support tickets
 
 **Process:**
-- Upload content into NotebookLM
-- Generate:
-  - Clean summaries
-  - Q&A pairs
-  - Missing topic identification
+- Run LlamaIndex ingestion script against source documents
+- Chunks, embeds, and indexes content into FAISS automatically
+- Validate Q&A coverage manually before indexing
 
 **Output:**
-- Structured knowledge base (JSON / docs)
-- Clean, AI-ready content
+- FAISS vector index (local file, portable)
+- Embedding metadata for debugging retrieval quality
 
 ---
 
@@ -76,8 +74,9 @@ Instead of relying entirely on tools like Gemini or NotebookLM, use them as **su
   4. Generate response
 
 **Tools:**
-- LLM: Gemini / OpenAI
-- Vector DB: Pinecone / Weaviate / FAISS
+- LLM: OpenAI
+- Vector DB: FAISS (local)
+- RAG framework: LlamaIndex *(alternatives: LangChain — largest ecosystem but verbose; Haystack — better for structured production pipelines; raw OpenAI + FAISS — zero abstraction, easiest to debug)*
 
 ---
 
